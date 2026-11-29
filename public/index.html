@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة عندي - 3indi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
+    button { margin-top: 16px; cursor: pointer; }
+    pre { background: #f4f4f5; padding: 12px; margin-top: 20px; overflow-x: auto; direction: ltr; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>منصة عندي (3indi)</h1>
+  <p>إرسال طلب تجريبي عبر مسار <code>/api/orders</code></p>
+
+  <form id="orderForm">
+    <label for="listingId">معرف الإعلان / المنتج (listingId)</label>
+    <input id="listingId" name="listingId" value="lst_1" required />
+
+    <label for="buyerId">معرف المشتري (buyerId)</label>
+    <input id="buyerId" name="buyerId" value="usr_buyer" required />
+
+    <label for="sellerId">معرف البائع (sellerId)</label>
+    <input id="sellerId" name="sellerId" value="usr_seller" required />
+
+    <label for="amount">المبلغ (amount)</label>
+    <input id="amount" name="amount" type="number" step="any" min="0.001" value="10" required />
+
+    <label for="paymentMode">طريقة الدفع (paymentMode)</label>
+    <select id="paymentMode" name="paymentMode">
+      <option value="direct">direct</option>
+    </select>
+
+    <button type="submit">إرسال الطلب</button>
+  </form>
+
+  <pre id="result">بانتظار إرسال الطلب...</pre>
+
+  <script>
+    const form = document.getElementById("orderForm");
+    const resultEl = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        listingId: form.listingId.value.trim(),
+        buyerId: form.buyerId.value.trim(),
+        sellerId: form.sellerId.value.trim(),
+        amount: Number(form.amount.value),
+        paymentMode: form.paymentMode.value
+      };
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      resultEl.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+    });
+  </script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 const express = require('express');
+const path = require('path');
 const app = express();
 
 app.use(express.json());
-
+app.use(express.static(path.join(__dirname, 'public')));
 // كشف الدولة واللغة والعملة من الترويسة أو الاستعلام
 function detectRegion(req) {
   const country = (
