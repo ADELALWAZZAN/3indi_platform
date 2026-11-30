@@ -92,9 +92,120 @@ app.get('/api/listings', (req, res) => {
 });
 
 // إنشاء طلب أو صفقة بين المشتري والبائع مع حساب العمولة 9%
+// إنشاء طلب أو صفقة بين المشتري والبائع مع حساب العمولة 9% والكاش باك 5%
 app.post('/api/orders', (req, res) => {
-  const { listingId, buyerId, sellerId, amount, paymentMode = 'direct' } = req.body;
+  const {
+    listingId,
+    buyerId,
+    sellerId,
+    amount,
+    paymentMode = 'direct',
+    customerPhone,
+    storeChannel
+  } = req.body;
 
+  if (!listingId || !buyerId || !sellerId || typeof amount !== 'number' || amount <= 0) {
+    return res.status(400).json({ error: 'بيانات الطلب غير مكتملة أو المبلغ غير صحيح' });
+  }
+
+  const commissionRate = 0.09; // 9% عمولة
+  const commissionAmount = Number((amount * commissionRate).toFixed(3));
+  const sellerNetAmount = Number((amount - commissionAmount).toFixed(3));
+
+  const cashbackRate = 0.05; // 5% كاش باك لمحفظة الشراء فقط
+  const cashbackAmount = Number((amount * cashbackRate).toFixed(3));
+  const cashback = {
+    cashbackRate,
+    cashbackAmount,
+    walletType: 'purchase_wallet_only',
+    withdrawable: false
+  };
+
+  const order = {
+    id: `ord_${Date.now()}`,
+    listingId,
+    buyerId,
+    sellerId,
+    grossAmount: amount,
+    commissionRate,
+    commissionAmount,
+    sellerNetAmount,
+    cashback,
+    paymentMode,
+    status: paymentMode === 'direct' ? 'pending_direct_settlement' : 'pending_gateway',
+    createdAt: new Date().toISOString()
+  };
+
+  const notifications = {
+    whatsappPhone: customerPhone || null,
+    storeChannel: storeChannel || `store_${sellerId}`,
+    status: 'ready_to_send'
+  };
+
+  return res.status(201).json({
+    message: 'تم تسجيل الطلب بنجاح',
+    order,
+    cashback,
+    notifications
+  });
+});
+// إنشاء طلب أو صفقة بين المشتري والبائع مع حساب العمولة 9% والكاش باك 5%
+app.post('/api/orders', (req, res) => {
+  const {
+    listingId,
+    buyerId,
+    sellerId,
+    amount,
+    paymentMode = 'direct',
+    customerPhone,
+    storeChannel
+  } = req.body;
+
+  if (!listingId || !buyerId || !sellerId || typeof amount !== 'number' || amount <= 0) {
+    return res.status(400).json({ error: 'بيانات الطلب غير مكتملة أو المبلغ غير صحيح' });
+  }
+
+  const commissionRate = 0.09; // 9% عمولة
+  const commissionAmount = Number((amount * commissionRate).toFixed(3));
+  const sellerNetAmount = Number((amount - commissionAmount).toFixed(3));
+
+  const cashbackRate = 0.05; // 5% كاش باك لمحفظة الشراء فقط
+  const cashbackAmount = Number((amount * cashbackRate).toFixed(3));
+  const cashback = {
+    cashbackRate,
+    cashbackAmount,
+    walletType: 'purchase_wallet_only',
+    withdrawable: false
+  };
+
+  const order = {
+    id: `ord_${Date.now()}`,
+    listingId,
+    buyerId,
+    sellerId,
+    grossAmount: amount,
+    commissionRate,
+    commissionAmount,
+    sellerNetAmount,
+    cashback,
+    paymentMode,
+    status: paymentMode === 'direct' ? 'pending_direct_settlement' : 'pending_gateway',
+    createdAt: new Date().toISOString()
+  };
+
+  const notifications = {
+    whatsappPhone: customerPhone || null,
+    storeChannel: storeChannel || `store_${sellerId}`,
+    status: 'ready_to_send'
+  };
+
+  return res.status(201).json({
+    message: 'تم تسجيل الطلب بنجاح',
+    order,
+    cashback,
+    notifications
+  });
+});
   if (!listingId || !buyerId || !sellerId || typeof amount !== 'number' || amount <= 0) {
     return res.status(400).json({ error: 'بيانات الطلب غير مكتملة أو المبلغ غير صحيح' });
   }
@@ -120,6 +231,17 @@ app.post('/api/orders', (req, res) => {
   return res.status(201).json({
     message: 'تم تسجيل الطلب بنجاح',
     order,
+    cashback: {
+      cashbackRate: 0.05,
+      cashbackAmount: Number((order.grossAmount * 0.05).toFixed(3)),
+      walletType: 'purchase_wallet_only',
+      withdrawable: false
+    },
+    notifications: {
+      whatsappPhone: req.body.customerPhone || null,
+      storeChannel: req.body.storeChannel || `store_${order.sellerId}`,
+      status: 'ready_to_send'
+    }
   });
 });
 app.get("/", (req, res) => {
