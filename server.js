@@ -5,7 +5,6 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// بيانات تجريبية للإعلانات والمنتجات
 const sampleListings = [
   {
     id: 'lst_1',
@@ -16,7 +15,13 @@ const sampleListings = [
   }
 ];
 
-// مسار جلب المنتجات والإعلانات
+const COUNTRY_CODES_MAP = {
+  KW: 'KW_EID_2026',
+  SA: 'SA_SEASON_2026',
+  AE: 'AE_FEST_2026',
+  US: 'US_HOLIDAY_2026'
+};
+
 app.get('/api/listings', (req, res) => {
   res.status(200).json({
     region: 'KW',
@@ -25,7 +30,6 @@ app.get('/api/listings', (req, res) => {
   });
 });
 
-// إنشاء طلب أو صفقة بين المشتري والبائع مع حساب العمولة 9% والكاش باك 5%
 app.post('/api/orders', (req, res) => {
   const {
     listingId,
@@ -34,7 +38,9 @@ app.post('/api/orders', (req, res) => {
     amount,
     paymentMode = 'direct',
     customerPhone,
-    storeChannel
+    storeChannel,
+    promoCode,
+    country = 'KW'
   } = req.body;
 
   const grossAmount = Number(amount);
@@ -45,6 +51,18 @@ app.post('/api/orders', (req, res) => {
       error: 'بيانات الطلب غير مكتملة أو المبلغ غير صحيح'
     });
   }
+
+  // منع دمج أكثر من كود أو تمرير أكواد متعددة في نفس الطلب
+  const rawCode = typeof promoCode === 'string' ? promoCode.trim() : '';
+  if (rawCode && (rawCode.includes(',') || rawCode.includes('+') || rawCode.includes(' '))) {
+    return res.status(400).json({
+      status: 400,
+      error: 'غير مسموح بدمج أكثر من كود خصم أو مناسبة في الطلب الواحد'
+    });
+  }
+
+  const appliedPromoCode = rawCode ? rawCode.toUpperCase() : null;
+  const occasionCode = COUNTRY_CODES_MAP[String(country).toUpperCase()] || COUNTRY_CODES_MAP.KW;
 
   const commissionRate = 0.09; // 9% عمولة
   const commissionAmount = Number((grossAmount * commissionRate).toFixed(3));
@@ -69,6 +87,9 @@ app.post('/api/orders', (req, res) => {
     commissionAmount,
     sellerNetAmount,
     cashback,
+    promoCode: appliedPromoCode,
+    country: String(country).toUpperCase(),
+    occasionCode,
     paymentMode,
     status: paymentMode === 'direct' ? 'pending_direct_settlement' : 'pending_gateway',
     createdAt: new Date().toISOString()
@@ -91,7 +112,6 @@ app.post('/api/orders', (req, res) => {
   });
 });
 
-// فحص حالة السيرفر
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: '3indi-platform' });
 });

@@ -3,45 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة عندي - 3indi</title>
+  <title>3indi - منصة عندي</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-    label { display: block; margin-top: 12px; font-weight: 600; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
-    button { margin-top: 16px; cursor: pointer; }
-    pre { background: #f4f4f5; padding: 12px; margin-top: 20px; overflow-x: auto; direction: ltr; text-align: left; }
+    :root {
+      --brand-primary: #d97706;
+      --brand-secondary: #1f2937;
+      --brand-accent: #fffbeb;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #ffffff;
+      color: #111827;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+    button {
+      margin-top: 16px;
+      cursor: pointer;
+      border: none;
+      background: var(--brand-primary, #d97706);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    pre {
+      background: #f4f4f5;
+      padding: 12px;
+      margin-top: 20px;
+      overflow-x: auto;
+      border-radius: 8px;
+      direction: ltr;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
   <h1>منصة عندي (3indi)</h1>
-  <p>إرسال طلب تجريبي عبر مسار <code>/api/orders</code></p>
+  <p>إرسال طلب تجريبي عبر مسار <code>/api/orders</code> مع عمولة 9% وكاش باك 5% لمحفظة الشراء فقط.</p>
+
+  <!-- هوية المتجر والألوان والشعار -->
   <section id="store-brand-header" style="border-radius:14px;overflow:hidden;margin:16px 0;border:1px solid #e5e7eb;">
     <img id="store-banner" src="" alt="غلاف المتجر" style="width:100%;height:150px;object-fit:cover;display:block;">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;background:var(--brand-accent,#f9fafb);">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;background:var(--brand-accent,#fffbeb);">
       <div style="display:flex;align-items:center;gap:12px;">
-        <img id="store-logo" src="" alt="شعار المتجر" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid var(--brand-primary,#2563eb);">
+        <img id="store-logo" src="" alt="شعار المتجر" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid var(--brand-primary,#d97706);">
         <div>
-          <h2 id="store-name" style="margin:0;font-size:1.15rem;color:var(--brand-secondary,#111827);"></h2>
+          <h2 id="store-name" style="margin:0;font-size:1.15rem;color:var(--brand-secondary,#1f2937);"></h2>
           <small style="color:#4b5563;">هوية متجر مخصصة • عمولة 9% • كاش باك 5% لمحفظة الشراء</small>
         </div>
       </div>
-  
+
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <select id="store-selector" style="padding:6px 10px;border-radius:8px;border:1px solid #d1d5db;">
+        <select id="store-selector" style="width:auto;padding:6px 10px;">
           <option value="snack_at">سناك ات</option>
           <option value="rose_garden">Rose Garden</option>
         </select>
-        <label style="font-size:0.85rem;">
+        <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:0.85rem;">
           اللون:
-          <input type="color" id="brand-color-picker" value="#d97706" style="vertical-align:middle;cursor:pointer;">
+          <input type="color" id="brand-color-picker" value="#d97706" style="width:36px;height:30px;padding:2px;margin:0;cursor:pointer;">
         </label>
-        <input type="text" id="brand-logo-input" placeholder="رابط الشعار (URL)" style="padding:6px 10px;border-radius:8px;border:1px solid #d1d5db;width:160px;">
-        <button type="button" id="apply-brand-btn" style="padding:7px 14px;border:none;border-radius:8px;color:#fff;background:var(--brand-primary,#2563eb);cursor:pointer;">
+        <input type="text" id="brand-logo-input" placeholder="رابط الشعار (URL)" style="width:160px;padding:6px 10px;margin:0;">
+        <button type="button" id="apply-brand-btn" class="brand-btn" style="width:auto;padding:7px 14px;margin:0;">
           تطبيق الهوية
         </button>
       </div>
     </div>
   </section>
+
+  <!-- خانة كاستمرز المنفصلة للبائعين الأفراد والمندوب والواتساب -->
+  <section id="customers-section" style="border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:18px 0;background:#fafafa;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2 style="margin:0;font-size:1.15rem;">خانة كاستمرز (البائعون الأفراد)</h2>
+        <small style="color:#4b5563;">استلام وتوصيل عبر المندوب • عمولة 9% • كاش باك 5% لمحفظة الشراء فقط</small>
+      </div>
+      <button type="button" id="toggle-customers-panel" class="brand-btn" style="width:auto;padding:7px 14px;margin:0;">
+        إضافة بائع فردي / طلب مندوب
+      </button>
+    </div>
+
+    <div id="customers-panel" style="margin-top:14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+        <input type="text" id="cust-seller-name" placeholder="اسم البائع الفردي" style="margin:0;">
+        <input type="tel" id="cust-phone" placeholder="رقم هاتف الواتساب (مثال: 96550000000)" style="margin:0;">
+        <input type="text" id="cust-pickup-addr" placeholder="موقع استلام المندوب" style="margin:0;">
+        <input type="text" id="cust-dropoff-addr" placeholder="موقع توصيل المشتري" style="margin:0;">
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" id="register-customer-seller-btn" style="width:auto;padding:8px 14px;margin:0;background:#ffffff;color:#111827;border:1px solid #d1d5db;">
+          حفظ بيانات البائع الفردي
+        </button>
+        <button type="button" id="fill-order-from-customer-btn" class="brand-btn" style="width:auto;padding:8px 14px;margin:0;">
+          تعبئة نموذج الطلب وربط الواتساب
+        </button>
+      </div>
+
+      <div id="customers-list" style="margin-top:12px;font-size:0.9rem;"></div>
+    </div>
+  </section>
+
+  <!-- مناسبات الدول بلغتها ومنع دمج الأكواد -->
+  <section id="occasion-banner" style="border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:18px 0;background:#ffffff;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h2 id="occasion-title" style="margin:0;font-size:1.1rem;"></h2>
+        <p id="occasion-message" style="margin:4px 0 0;color:#374151;font-size:0.95rem;"></p>
+      </div>
+
+      <select id="occasion-country-select" style="width:auto;padding:7px 10px;margin:0;">
+        <option value="KW">الكويت (KW)</option>
+        <option value="SA">السعودية (SA)</option>
+        <option value="AE">الإمارات (AE)</option>
+        <option value="US">United States (EN)</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <input type="text" id="occasion-code-input" placeholder="أدخل كود المناسبة (مثال: KW_EID_2026)" style="flex:1;min-width:190px;margin:0;">
+      <button type="button" id="apply-occasion-code-btn" class="brand-btn" style="width:auto;padding:8px 14px;margin:0;">
+        تطبيق الكود
+      </button>
+      <button type="button" id="clear-occasion-code-btn" style="width:auto;padding:8px 12px;margin:0;background:#f9fafb;color:#111827;border:1px solid #d1d5db;">
+        إلغاء الكود
+      </button>
+    </div>
+
+    <div id="occasion-status" style="margin-top:8px;font-size:0.9rem;font-weight:600;color:#1f2937;"></div>
+  </section>
+
+  <!-- نموذج الطلب -->
   <form id="orderForm">
     <label for="listingId">معرف الإعلان / المنتج (listingId)</label>
     <input id="listingId" name="listingId" value="lst_1" required />
@@ -52,41 +156,60 @@
     <label for="sellerId">معرف البائع (sellerId)</label>
     <input id="sellerId" name="sellerId" value="usr_seller" required />
 
-    <label for="amount">المبلغ (amount)</label>
-    <input id="amount" name="amount" type="number" step="any" min="0.001" value="10" required />
+    <label for="amount">المبلغ الإجمالي (amount)</label>
+    <input id="amount" name="amount" type="number" step="0.01" value="10" required />
+
+    <label for="customerPhone">رقم هاتف الواتساب (customerPhone)</label>
+    <input id="customerPhone" name="customerPhone" type="tel" placeholder="96550000000" />
+
+    <label for="storeChannel">قناة استلام الطلب للمحل (storeChannel)</label>
+    <input id="storeChannel" name="storeChannel" placeholder="store_usr_seller" />
+
+    <label for="promoCode">كود المناسبة / الخصم (promoCode - كود واحد فقط بدون دمج)</label>
+    <input id="promoCode" name="promoCode" placeholder="KW_EID_2026" />
 
     <label for="paymentMode">طريقة الدفع (paymentMode)</label>
     <select id="paymentMode" name="paymentMode">
       <option value="direct">direct</option>
+      <option value="gateway">gateway</option>
     </select>
 
     <button type="submit">إرسال الطلب</button>
   </form>
 
-  <pre id="result">بانتظار إرسال الطلب...</pre>
+  <pre id="result"></pre>
 
   <script>
-    const form = document.getElementById("orderForm");
-    const resultEl = document.getElementById("result");
+    const orderForm = document.getElementById('orderForm');
+    const resultEl = document.getElementById('result');
 
-    form.addEventListener("submit", async (e) => {
+    orderForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const countryVal = document.getElementById('occasion-country-select')?.value || 'KW';
       const payload = {
-        listingId: form.listingId.value.trim(),
-        buyerId: form.buyerId.value.trim(),
-        sellerId: form.sellerId.value.trim(),
-        amount: Number(form.amount.value),
-        paymentMode: form.paymentMode.value
+        listingId: document.getElementById('listingId').value.trim(),
+        buyerId: document.getElementById('buyerId').value.trim(),
+        sellerId: document.getElementById('sellerId').value.trim(),
+        amount: Number(document.getElementById('amount').value),
+        customerPhone: document.getElementById('customerPhone').value.trim() || null,
+        storeChannel: document.getElementById('storeChannel').value.trim() || null,
+        promoCode: document.getElementById('promoCode').value.trim() || null,
+        country: countryVal,
+        paymentMode: document.getElementById('paymentMode').value
       };
 
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      resultEl.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+      const json = await res.json();
+      resultEl.textContent = JSON.stringify(json.data || json, null, 2);
     });
   </script>
+
+  <script src="/brand-theme.js"></script>
+  <script src="/customers.js"></script>
+  <script src="/occasions.js"></script>
 </body>
 </html>
